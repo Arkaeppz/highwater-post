@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>HIGHWATER POST — altitude is fuel</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="sky"></canvas>
+
+  <!-- One law bar: brand left, the arithmetic law right. Nothing else up top. -->
+  <header id="lawbar">
+    <div class="brand">
+      <div id="title">HIGHWATER&nbsp;POST</div>
+      <div id="subtitle">NO ENGINE — ALTITUDE IS FUEL</div>
+    </div>
+    <div id="law">DIVE <b>+40 KT</b> · CLIMB <b>−40 KT</b></div>
+  </header>
+
+  <!-- One instrument panel: compass tape on top, four readouts, fuel + score foot. -->
+  <section id="instruments" aria-label="flight instruments">
+    <div id="compass" aria-label="heading compass">
+      <div id="compassTape"></div>
+      <div id="compassPin">▼</div>
+    </div>
+    <div class="gaugeRow">
+      <div class="gauge big"><span class="glabel">ALT · FUEL</span><span class="gvalue" id="altVal">2,400</span></div>
+      <div class="gauge"><span class="glabel">SPEED</span><span class="gvalue" id="spdVal">92</span></div>
+      <div class="gauge"><span class="glabel">HEADING</span><span class="gvalue"><span id="hdgVal">042°</span><span class="gunit" id="hdgUnit">NE</span></span></div>
+      <div class="gauge"><span class="glabel">VARIO</span><span class="gvalue" id="varioVal">−320</span></div>
+    </div>
+    <div class="panelFoot">
+      <div id="fuelTrack"><div id="fuelFill"></div></div>
+      <div id="scoreLine">SCORE <b id="scoreVal">0</b> · HULL <b id="hullVal">100%</b> · WIND <b id="windVal">+4 KT</b></div>
+    </div>
+  </section>
+
+  <!-- One dilemma card: objective guidance, two priced choices, energy forecast. -->
+  <aside id="dilemma" aria-label="next delivery decision">
+    <div id="routeMap" aria-label="route progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="missionHead">✉ 1/12 · BRINEWICK · ▲ 0° · 4.0 NM</div>
+    <div id="dilemmaBody">
+      <div class="choice take"><b>DIVE THE RING</b><span>+420 PTS · −650 FT</span></div>
+      <div class="choice keep"><b>KEEP HEIGHT</b><span>−150 PTS · VESK 0/12</span></div>
+    </div>
+    <div class="forecastRow">
+      <div id="ledgerLine">AFTER DIVE 1,408 FT · 7 MIN LEFT</div>
+    </div>
+  </aside>
+
+  <div id="toast" role="status"></div>
+  <div id="stallWarn">STALL — NOSE DOWN, BUY SPEED WITH HEIGHT</div>
+
+  <section id="overlay">
+    <div class="eyebrow">THE VAYRA CHAIN · DUSK POST RUN</div>
+    <h1>HIGHWATER POST</h1>
+    <div class="lawBig">DIVE <b>+40 KT</b> · CLIMB <b>−40 KT</b></div>
+    <p class="tag">The mail plane has no engine. Height is the only fuel you will ever burn —<br>and VESK is already flying the route.</p>
+    <div class="rules">
+      <div><b>DIVE</b><span>+40 kt, paid in feet</span></div>
+      <div><b>CLIMB</b><span>−40 kt, bought with speed</span></div>
+      <div><b>THERMAL</b><span>the only free height</span></div>
+      <div><b>LAND</b><span>slow, level, on the strip</span></div>
+    </div>
+    <p class="keys" id="controlsHint">W/S pitch · A/D bank · mouse steers · touch: drag to steer · C camera · R restart</p>
+    <p class="mission">Deliver 12 letters before VESK, then land at Gullrest.</p>
+    <button id="startBtn">TAKE OFF FROM THE CLIFF</button>
+    <footer id="breadth">
+      <span>13 ISLANDS</span><span>12 LETTERS</span><span>24 THERMALS</span><span>8 STORMS</span><span>6 LIGHTHOUSES</span><span>3 STRIPS</span><span>0 ENGINES</span>
+    </footer>
+  </section>
+
+  <section id="debrief" hidden>
+    <div class="eyebrow">HIGHWATER POST · ROUTE LEDGER</div>
+    <h1 id="debriefTitle">POST DELIVERED</h1>
+    <div id="debriefRows"></div>
+    <button id="againBtn">FLY THE ROUTE AGAIN</button>
+  </section>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/world.js"></script>
+<script src="js/aircraft.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/shots.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
