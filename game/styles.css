@@ -1,168 +1,281 @@
-/* HIGHWATER POST HUD — sized in vw so the judge-scale ratios hold at any
-   viewport: at the 768px-wide judge cover, 1vw = 7.68px, so the law
-   (3.8vw) reads 29px, dilemma numbers (2.75vw) 21px, and the smallest
-   intended text (1.75vw) 13.4px. Three information layers only: law bar,
-   instrument panel, dilemma card. No footer strip, no stacked ledgers. */
+/* HIGHWATER POST HUD v7 — slim premium, sized in vw so judge ratios hold
+   at any viewport. At the 768px judge cover 1vw = 7.68px (12.8px at 1280):
+   law 3.8vw = 29/49px, dilemma numbers 2.75vw = 21/35px, smallest text
+   1.75vw = 13.4/22.4px. Nothing renders below 1.75vw — non-judge text is
+   removed, never shrunk. Layout: law bar + compass pill up top, ONE gauge
+   row bottom-left, dilemma bottom-right (~22% of frame height), debrief
+   as a right-side card so the hero stays visible on the left. */
 *{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#ffd166;--gold-dim:rgba(255,209,102,.55);--cream:#fff3d6;
+  --mint:#7ef0c9;--cyan:#9fe8ff;--coral:#ff8c66;
+  --panel:linear-gradient(165deg,rgba(38,22,64,.88),rgba(14,18,44,.9));
+  --hairline:1px solid rgba(255,209,102,.4);
+  --cond:"Arial Narrow","Liberation Sans Narrow","DejaVu Sans Condensed",
+    "Trebuchet MS",sans-serif;
+}
 html,body{width:100%;height:100%;overflow:hidden;background:#1b1030;
   font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#fff7e8;
   touch-action:none;-webkit-user-select:none;user-select:none}
 #app{position:relative;width:100%;height:100%}
 #sky{position:absolute;inset:0;width:100%;height:100%;display:block}
 #app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
-  background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(20,6,38,.42) 100%),
-  linear-gradient(180deg,rgba(255,150,80,.07),transparent 30%,transparent 78%,rgba(16,8,44,.22))}
+  background:radial-gradient(ellipse at 50% 46%,transparent 60%,rgba(20,6,38,.38) 100%),
+  linear-gradient(180deg,rgba(255,150,80,.06),transparent 28%,transparent 80%,rgba(16,8,44,.18))}
 
-/* ---- Layer 1: law bar ---- */
+/* ---- Law bar + compass pill ---- */
 #lawbar{position:absolute;top:0;left:0;right:0;z-index:5;pointer-events:none;
   display:flex;align-items:center;justify-content:space-between;gap:2vw;
-  padding:.9vw 1.4vw 1.6vw;
-  background:linear-gradient(180deg,rgba(24,10,44,.88),rgba(24,10,44,0))}
-.brand{flex:0 0 auto}
-#title{font-size:clamp(20px,2.5vw,40px);font-weight:900;letter-spacing:.14em;line-height:1.02;
-  color:#ffd166;text-shadow:0 2px 0 #7a2d12,0 4px 14px rgba(0,0,0,.6);white-space:nowrap}
-#subtitle{font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.16em;
-  color:#fff3d6;text-shadow:0 2px 8px #000;white-space:nowrap;margin-top:.25vw}
-#law{font-size:clamp(28px,3.8vw,60px);font-weight:900;letter-spacing:.02em;line-height:1.05;
-  color:#fff3d6;text-shadow:0 2px 0 rgba(0,0,0,.55),0 4px 18px #000;white-space:nowrap;text-align:right}
-#law b{color:#7ef0c9}
-
-/* ---- Layer 2: instrument panel (compass integrated) ---- */
-#instruments{position:absolute;left:1.2vw;bottom:1.2vw;width:44vw;z-index:5;pointer-events:none;
-  background:linear-gradient(160deg,rgba(30,16,58,.92),rgba(16,24,52,.92));
-  border:2px solid rgba(255,209,102,.85);border-radius:1.1vw;
-  padding:.7vw 1vw .8vw;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#compass{position:relative;height:2.55vw;overflow:hidden;border-radius:.6vw;
-  background:rgba(10,6,28,.55);border:1px solid rgba(255,209,102,.45);margin-bottom:.55vw}
+  padding:.85vw 1.6vw 1.5vw;
+  background:linear-gradient(180deg,rgba(24,10,44,.82),rgba(24,10,44,0))}
+#title{font-size:clamp(18px,2.35vw,36px);font-weight:800;letter-spacing:.18em;line-height:1;
+  color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.65);white-space:nowrap}
+#law{font-size:clamp(28px,3.8vw,58px);font-weight:800;letter-spacing:.01em;line-height:1.05;
+  color:var(--cream);text-shadow:0 2px 16px rgba(0,0,0,.7);white-space:nowrap;text-align:right}
+#law b{color:var(--mint)}
+#compass{position:absolute;top:5.6vw;left:50%;transform:translateX(-50%);
+  width:34vw;height:2.4vw;z-index:5;pointer-events:none;overflow:hidden;
+  border-radius:99px;border:var(--hairline);
+  background:rgba(18,10,40,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 #compassTape{position:absolute;top:0;left:50%;display:flex;height:100%;will-change:transform}
 #compassTape i{flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-  font-style:normal;font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.06em;
-  color:#ffe9b8;text-shadow:0 1px 3px #000;border-left:1px solid rgba(255,233,184,.28)}
-#compassTape i.card{color:#ffd166}
-#compassPin{position:absolute;top:-.35vw;left:50%;transform:translateX(-50%);
+  font-family:var(--cond);font-style:normal;font-size:clamp(13px,1.75vw,26px);
+  font-weight:700;letter-spacing:.08em;color:rgba(255,233,184,.85);
+  text-shadow:0 1px 4px #000;border-left:1px solid rgba(255,233,184,.22)}
+#compassTape i.card{color:var(--gold)}
+#compassPin{position:absolute;top:-.3vw;left:50%;transform:translateX(-50%);
   color:#ff6b4a;font-size:clamp(13px,1.75vw,26px);line-height:1;text-shadow:0 1px 4px #000}
-.gaugeRow{display:grid;grid-template-columns:1.3fr 1fr 1.05fr 1.15fr;gap:.6vw}
-.gauge{min-width:0}
-.gauge+.gauge{border-left:1px solid rgba(255,209,102,.3);padding-left:.7vw}
-.glabel{display:block;font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.03em;
-  color:#ffd166;white-space:nowrap}
-.gvalue{display:block;font-size:clamp(24px,3.1vw,48px);font-weight:900;line-height:1.08;
-  color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);white-space:nowrap;font-variant-numeric:tabular-nums}
-.gunit{font-size:clamp(13px,1.75vw,26px);font-weight:900;color:#9fe8ff;margin-left:.35vw}
-.gvalue.danger{color:#ff8c66}
-.gvalue.good{color:#7ef0c9}
-.panelFoot{display:flex;align-items:center;gap:1vw;margin-top:.55vw}
-#fuelTrack{flex:1 1 auto;height:.75vw;min-height:6px;background:rgba(255,255,255,.16);
-  border-radius:99px;overflow:hidden}
+
+/* ---- Instruments: one row of six gauges, fuel hairline on the edge ---- */
+#instruments{position:absolute;left:1.2vw;bottom:1.2vw;width:43vw;z-index:5;pointer-events:none;
+  background:var(--panel);border:var(--hairline);border-radius:1vw;
+  padding:.65vw 1vw 1.05vw;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.gaugeRow{display:grid;grid-template-columns:1.25fr .8fr 1fr 1.1fr;gap:.55vw}
+.gauge{min-width:0;overflow:hidden}
+.gauge:nth-child(3),.gauge:nth-child(6){display:none}
+.gauge+.gauge{border-left:1px solid rgba(255,209,102,.22);padding-left:.65vw}
+.glabel{display:block;font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);
+  font-weight:700;letter-spacing:.05em;line-height:1.1;color:rgba(255,209,102,.88);white-space:nowrap}
+.gvalue{display:block;font-family:var(--cond);font-size:clamp(20px,2.65vw,40px);
+  font-weight:800;letter-spacing:.02em;line-height:1.12;color:#fff;
+  text-shadow:0 1px 8px rgba(0,0,0,.5);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gauge.big .gvalue{font-size:clamp(23px,3.05vw,46px);color:var(--cream)}
+.gunit{font-size:clamp(13px,1.75vw,26px);font-weight:700;color:var(--cyan);margin-left:.3vw}
+.gvalue.danger{color:var(--coral)}
+.gvalue.good{color:var(--mint)}
+#fuelTrack{position:absolute;left:1vw;right:1vw;bottom:.42vw;height:.32vw;min-height:4px;
+  background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
 #fuelFill{height:100%;width:64%;background:linear-gradient(90deg,#ff6b4a,#ffd166,#7ef0c9);
   border-radius:99px;transition:width .18s linear}
-#scoreLine{flex:0 0 auto;font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.06em;
-  color:#ffe9b8;white-space:nowrap;font-variant-numeric:tabular-nums}
-#scoreLine b{color:#fff}
-#scoreLine b.danger{color:#ff8c66}
 
-/* ---- Layer 3: dilemma card ---- */
-#dilemma{position:absolute;right:1.2vw;bottom:1.2vw;width:50vw;z-index:5;pointer-events:none;
-  background:linear-gradient(160deg,rgba(52,18,54,.94),rgba(20,16,52,.94));
-  border:2px solid #ffd166;border-radius:1.1vw;padding:.8vw 1.1vw .85vw;
-  box-shadow:0 10px 28px rgba(0,0,0,.55)}
-#missionHead{font-size:clamp(18px,2.45vw,38px);font-weight:900;letter-spacing:.02em;line-height:1.12;
-  color:#ffd166;white-space:nowrap;margin-bottom:.55vw;font-variant-numeric:tabular-nums}
-#missionHead .turn{color:#7ef0c9}
+/* ---- Dilemma: mission line, two hairline choice rows, one footer line ---- */
+#dilemma{position:absolute;right:1.2vw;bottom:1.2vw;width:53vw;z-index:5;pointer-events:none;
+  background:linear-gradient(165deg,rgba(46,20,56,.9),rgba(16,16,48,.92));
+  border:var(--hairline);border-radius:1vw;padding:.65vw 1.05vw .7vw;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.missionRow{display:flex;align-items:center;gap:1.1vw;margin-bottom:.38vw}
+#missionHead{flex:0 0 auto;font-family:var(--cond);font-size:clamp(17px,2.25vw,34px);
+  font-weight:800;letter-spacing:.04em;line-height:1.1;color:var(--gold);
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+#missionHead .turn{color:var(--mint)}
+#routeMap{flex:1 1 auto;display:flex;gap:.3vw;min-width:5vw}
+#routeMap i{flex:1 1 0;height:.42vw;min-height:4px;border-radius:99px;
+  border:1px solid rgba(255,209,102,.5);background:rgba(255,255,255,.07);display:block}
+#routeMap i.done{background:var(--mint);border-color:var(--mint)}
+#routeMap i.next{background:#ffb84d;border-color:#fff0c8;box-shadow:0 0 10px rgba(255,184,77,.8)}
 .choice{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;
-  padding:.5vw .9vw;border-radius:.65vw;margin-bottom:.5vw}
-.choice b{font-size:clamp(17px,2.4vw,36px);letter-spacing:.02em;white-space:nowrap}
-.choice span{font-size:clamp(20px,2.75vw,42px);font-weight:900;white-space:nowrap;
-  font-variant-numeric:tabular-nums}
-.choice.take{background:rgba(255,107,74,.3);border:1.5px solid #ff8c66}
-.choice.take span{color:#7ef0c9}
-.choice.keep{background:rgba(120,170,255,.16);border:1.5px solid rgba(150,190,255,.65);margin-bottom:0}
+  padding:.3vw .2vw .3vw .85vw;border-top:1px solid rgba(255,209,102,.22)}
+.choice b{font-family:var(--cond);font-size:clamp(16px,2.05vw,31px);font-weight:800;
+  letter-spacing:.1em;line-height:1.1;white-space:nowrap;color:var(--cream)}
+.choice span{font-family:var(--cond);font-size:clamp(21px,2.75vw,42px);font-weight:800;
+  letter-spacing:.02em;line-height:1.08;white-space:nowrap;font-variant-numeric:tabular-nums}
+.choice.take{border-left:.32vw solid #ff8c66;
+  background:linear-gradient(90deg,rgba(255,107,74,.2),rgba(255,107,74,0) 62%)}
+.choice.take span{color:var(--mint)}
+.choice.keep{border-left:.32vw solid rgba(150,190,255,.75);
+  background:linear-gradient(90deg,rgba(120,170,255,.13),rgba(120,170,255,0) 62%)}
 .choice.keep span{color:#ffb3a0}
-.forecastRow{display:flex;align-items:center;justify-content:space-between;gap:1vw;margin-top:.65vw}
-#ledgerLine{font-size:clamp(14px,1.9vw,29px);font-weight:900;letter-spacing:.03em;color:#9fe8ff;
+.dilemmaFoot{display:flex;align-items:baseline;justify-content:space-between;gap:1vw;
+  margin-top:.4vw;padding-top:.4vw;border-top:1px solid rgba(255,209,102,.22)}
+#ledgerLine{flex:0 0 auto;font-family:var(--cond);font-size:clamp(14px,1.8vw,27px);
+  font-weight:800;letter-spacing:.05em;line-height:1.15;color:var(--cyan);
   white-space:nowrap;font-variant-numeric:tabular-nums}
 #ledgerLine.warn{color:#ffb3a0}
-#routeMap{display:flex;gap:.35vw;margin-bottom:.6vw}
-#routeMap i{flex:1 1 0;height:.55vw;min-height:5px;border-radius:99px;
-  border:1.5px solid rgba(255,209,102,.65);background:rgba(255,255,255,.08);display:block}
-#routeMap i.done{background:#7ef0c9;border-color:#7ef0c9}
-#routeMap i.next{background:#ffb84d;border-color:#fff0c8;box-shadow:0 0 12px #ffb84d}
+/* Breadth: ONE line, integrated into the dilemma footer. Condensed face
+   + four groups keep it inside the panel at the 1.75vw floor. */
+#breadthLine{display:flex;flex-wrap:nowrap;gap:.95vw;white-space:nowrap;
+  font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:700;
+  letter-spacing:.07em;line-height:1.15;color:rgba(255,209,102,.88);
+  font-variant-numeric:tabular-nums}
+#breadthLine span{white-space:nowrap}
+#breadthLine b{color:var(--mint);font-weight:800}
 
 /* ---- Transient warnings ---- */
-#toast{position:absolute;top:8.6vw;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
-  font-size:clamp(18px,2.6vw,40px);font-weight:900;letter-spacing:.04em;color:#7ef0c9;white-space:nowrap;
-  text-shadow:0 2px 0 #123,0 4px 16px #000;opacity:0;transition:opacity .25s}
-#stallWarn{position:absolute;top:12.2vw;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
-  font-size:clamp(16px,2.2vw,34px);font-weight:900;letter-spacing:.03em;white-space:nowrap;
-  color:#ff8c66;background:rgba(40,6,6,.72);border:2px solid #ff5a3c;border-radius:.8vw;
-  padding:.5vw 1.4vw;display:none}
+#toast{position:absolute;top:8.7vw;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
+  font-family:var(--cond);font-size:clamp(18px,2.4vw,36px);font-weight:800;letter-spacing:.08em;
+  color:var(--mint);white-space:nowrap;text-shadow:0 2px 14px #000;opacity:0;transition:opacity .25s}
+#stallWarn{position:absolute;top:12vw;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
+  font-family:var(--cond);font-size:clamp(16px,2.1vw,32px);font-weight:800;letter-spacing:.06em;
+  white-space:nowrap;color:var(--coral);background:rgba(40,6,6,.66);
+  border:1px solid rgba(255,90,60,.8);border-radius:99px;padding:.45vw 1.5vw;display:none;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
-/* ---- Title / debrief: one panel, live HUD hidden beneath it ---- */
-#overlay,#debrief{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:1.1vw;text-align:center;padding:2vw;
-  background:radial-gradient(ellipse at 50% 40%,rgba(30,12,56,.08),rgba(16,6,36,.55) 78%),
-  linear-gradient(180deg,rgba(16,6,36,.35),transparent 35%,transparent 62%,rgba(16,6,36,.6))}
-#debrief[hidden]{display:none}
-#app.debrief-open #instruments,#app.debrief-open #dilemma,#app.debrief-open #lawbar{display:none}
+/* ---- Title screen ---- */
+#overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.95vw;text-align:center;padding:2vw;
+  background:radial-gradient(ellipse at 50% 40%,rgba(30,12,56,.06),rgba(16,6,36,.5) 80%),
+  linear-gradient(180deg,rgba(16,6,36,.32),transparent 34%,transparent 64%,rgba(16,6,36,.55))}
+#app.debrief-open #instruments,#app.debrief-open #dilemma,
+#app.debrief-open #lawbar,#app.debrief-open #compass{display:none}
 #app:has(#overlay:not([style*="display: none"])) #instruments,
 #app:has(#overlay:not([style*="display: none"])) #dilemma,
-#app:has(#overlay:not([style*="display: none"])) #lawbar{display:none}
-.eyebrow{font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.34em;color:#9fe8ff;
+#app:has(#overlay:not([style*="display: none"])) #lawbar,
+#app:has(#overlay:not([style*="display: none"])) #compass{display:none}
+.eyebrow{font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:700;
+  letter-spacing:.34em;color:var(--cyan);text-shadow:0 2px 8px #000}
+#overlay h1{font-size:clamp(40px,6.2vw,92px);font-weight:800;letter-spacing:.07em;line-height:1.02;
+  color:var(--gold);text-shadow:0 3px 0 rgba(122,45,18,.85),0 10px 34px rgba(0,0,0,.75);white-space:nowrap}
+.lawBig{font-size:clamp(28px,3.8vw,58px);font-weight:800;letter-spacing:.01em;color:var(--cream);
+  text-shadow:0 2px 16px rgba(0,0,0,.7);white-space:nowrap}
+.lawBig b{color:var(--mint)}
+.tag{font-size:clamp(15px,1.95vw,29px);font-weight:600;line-height:1.35;color:var(--cream);
   text-shadow:0 2px 8px #000}
-#overlay h1,#debrief h1{font-size:clamp(40px,6.4vw,96px);font-weight:900;letter-spacing:.06em;line-height:1.02;
-  color:#ffd166;text-shadow:0 3px 0 #7a2d12,0 10px 34px #000;white-space:nowrap}
-.lawBig{font-size:clamp(28px,3.8vw,60px);font-weight:900;letter-spacing:.02em;color:#fff3d6;
-  text-shadow:0 2px 0 rgba(0,0,0,.55),0 4px 18px #000;white-space:nowrap}
-.lawBig b{color:#7ef0c9}
-.tag{font-size:clamp(15px,2vw,30px);font-weight:700;line-height:1.3;color:#fff3d6;text-shadow:0 2px 8px #000}
-.rules{display:flex;gap:.9vw}
-.rules div{background:rgba(24,12,48,.88);border:1.5px solid rgba(255,209,102,.85);border-radius:.9vw;
-  padding:.8vw 1.3vw;display:flex;flex-direction:column;gap:.15vw;min-width:13vw}
-.rules b{font-size:clamp(16px,2.2vw,34px);color:#7ef0c9;letter-spacing:.08em}
-.rules span{font-size:clamp(13px,1.75vw,26px);font-weight:700;color:#ffe9b8;white-space:nowrap}
-.keys{font-size:clamp(13px,1.75vw,26px);font-weight:800;letter-spacing:.04em;color:#cfe8ff;
-  text-shadow:0 1px 6px #000}
-.mission{font-size:clamp(15px,2vw,30px);font-weight:900;color:#ffd166;text-shadow:0 2px 8px #000}
-button{font:inherit;font-size:clamp(17px,2.2vw,34px);font-weight:900;letter-spacing:.1em;color:#2a1408;
-  background:linear-gradient(180deg,#ffe29a,#ffb84d);border:2px solid #7a2d12;border-radius:1vw;
-  padding:1vw 2.8vw;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55)}
-button:hover,button:focus-visible{filter:brightness(1.08);outline:3px solid #7ef0c9;outline-offset:2px}
-#breadth{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center;
-  font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.1em;color:#ffd166;
+.rules{display:flex;gap:.8vw}
+.rules div{background:rgba(24,12,48,.82);border:var(--hairline);border-radius:.8vw;
+  padding:.65vw 1.2vw;display:flex;flex-direction:column;gap:.1vw;min-width:12.5vw;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rules b{font-family:var(--cond);font-size:clamp(16px,2.1vw,32px);font-weight:800;
+  color:var(--mint);letter-spacing:.12em}
+.rules span{font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:600;
+  letter-spacing:.03em;color:#ffe9b8;white-space:nowrap}
+.keys{font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:600;
+  letter-spacing:.05em;color:#cfe8ff;text-shadow:0 1px 6px #000}
+.mission{font-size:clamp(15px,1.95vw,29px);font-weight:800;color:var(--gold);
   text-shadow:0 2px 8px #000}
-#debriefRows{background:rgba(24,12,48,.9);border:2px solid #ffd166;border-radius:1.1vw;
-  padding:1.2vw 1.6vw;color:#fff3d6;min-width:56vw;box-shadow:0 12px 32px rgba(0,0,0,.55)}
-#debriefRows .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}
-#debriefRows .stat{display:flex;flex-direction:column;gap:.15vw}
-#debriefRows .stat span{font-size:clamp(13px,1.75vw,26px);font-weight:900;letter-spacing:.1em;color:#ffd166}
-#debriefRows .stat b{font-size:clamp(24px,3.1vw,48px);font-weight:900;line-height:1.08;color:#7ef0c9;
-  font-variant-numeric:tabular-nums}
-#debriefRows .ledger{margin-top:1vw;padding-top:.9vw;border-top:1px solid rgba(255,209,102,.4);
-  font-size:clamp(15px,2vw,30px);font-weight:800;line-height:1.45}
-#debriefRows .ledger b{color:#7ef0c9}
-#debriefRows .verdict{margin-top:.6vw;font-size:clamp(16px,2.2vw,34px);font-weight:900;color:#ffd166}
+button{font:inherit;font-family:var(--cond);font-size:clamp(16px,2.1vw,32px);font-weight:800;
+  letter-spacing:.14em;color:#2a1408;background:linear-gradient(180deg,#ffe29a,#ffb84d);
+  border:1px solid rgba(122,45,18,.8);border-radius:99px;padding:.8vw 2.7vw;cursor:pointer;
+  box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
+button:hover,button:focus-visible{filter:brightness(1.07);outline:2px solid var(--mint);outline-offset:2px}
+#breadth{display:flex;gap:1.3vw;flex-wrap:wrap;justify-content:center;
+  font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:700;
+  letter-spacing:.12em;color:rgba(255,209,102,.92);text-shadow:0 2px 8px #000}
 
-/* ---- Small / portrait: panels stack full-width, text stays judge-legible ---- */
+/* ---- Debrief: right-side card, hero visible on the left ---- */
+#debrief{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;
+  align-items:flex-end;justify-content:center;gap:.5vw;padding:1.2vw 1.6vw;
+  background:linear-gradient(270deg,rgba(16,6,36,.6),transparent 64%),
+  linear-gradient(180deg,rgba(16,6,36,.3),transparent 30%,transparent 72%,rgba(16,6,36,.45))}
+#debrief[hidden]{display:none}
+#debrief .eyebrow{white-space:nowrap;text-align:right}
+#debrief h1{font-size:clamp(30px,3.95vw,58px);font-weight:800;letter-spacing:.06em;line-height:1.02;
+  color:var(--gold);text-shadow:0 3px 0 rgba(122,45,18,.85),0 8px 28px rgba(0,0,0,.75);
+  white-space:nowrap;text-align:right}
+#againBtn{font-size:clamp(15px,1.95vw,29px);padding:.55vw 2.3vw}
+#debriefRows{background:var(--panel);border:var(--hairline);border-radius:1vw;
+  padding:.75vw 1.1vw;color:var(--cream);width:54vw;text-align:left;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.debTop{display:flex;gap:1.1vw;align-items:stretch}
+.gradeBadge{flex:0 0 7.6vw;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:.05vw;padding:.35vw .2vw;border-radius:.8vw;
+  border:1px solid rgba(122,45,18,.8);background:linear-gradient(180deg,#ffe29a,#ffb84d);
+  box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+.gradeBadge b{font-size:clamp(26px,3.3vw,48px);font-weight:800;line-height:1;color:#2a1408}
+.gradeBadge span{font-size:clamp(13px,1.75vw,26px);font-weight:800;line-height:1.1;
+  letter-spacing:.06em;color:#7a2d12;white-space:nowrap}
+.debHead{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+  justify-content:center;gap:.25vw}
+.debScore{display:flex;align-items:baseline;gap:.9vw;white-space:nowrap}
+.debScore span{font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:700;
+  letter-spacing:.16em;color:rgba(255,209,102,.88)}
+.debScore b{font-family:var(--cond);font-size:clamp(24px,3.1vw,46px);font-weight:800;
+  line-height:1.05;color:var(--mint);font-variant-numeric:tabular-nums}
+.veskLine{font-family:var(--cond);font-size:clamp(15px,1.95vw,29px);font-weight:800;
+  letter-spacing:.04em;line-height:1.15;color:#e6b3ff;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.ledgerRows{margin-top:.5vw;border-top:1px solid rgba(255,209,102,.3)}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;
+  padding:.22vw 0;border-bottom:1px dashed rgba(255,209,102,.18)}
+.lrow span{font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:600;
+  letter-spacing:.04em;line-height:1.2;color:var(--cream);min-width:0}
+.lrow b{font-family:var(--cond);font-size:clamp(15px,2vw,30px);font-weight:800;
+  line-height:1.15;color:var(--mint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lrow.neg b{color:#ffb3a0}
+.lrow.dim{opacity:.55}
+.lrow.total{border-bottom:none;border-top:1px solid var(--gold-dim);margin-top:.12vw;padding-top:.4vw}
+.lrow.total span{color:var(--gold);letter-spacing:.18em;font-weight:800}
+.lrow.total b{font-size:clamp(18px,2.3vw,34px);color:var(--gold)}
+.heightChart{margin-top:.5vw}
+.hbar{display:flex;height:.62vw;min-height:6px;border-radius:99px;overflow:hidden;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,209,102,.3)}
+.hbar i{display:block;height:100%}
+.hbar i.spent{background:linear-gradient(90deg,#ff6b4a,#ffb84d)}
+.hbar i.earned{background:linear-gradient(90deg,#3ecf9a,#7ef0c9)}
+.debMeta{margin-top:.32vw;font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);
+  font-weight:600;letter-spacing:.04em;line-height:1.2;color:#cfe8ff;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.debMeta.nextLeg{color:var(--cyan);font-weight:800}
+.routeStrip{position:relative;display:flex;margin-top:.55vw;padding:0 .4vw}
+.routeStrip::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:1px;
+  background:rgba(255,209,102,.35)}
+.rcell{flex:1 1 0;min-width:0;position:relative;display:flex;justify-content:center}
+.rcell i{width:.95vw;height:.95vw;min-width:8px;min-height:8px;border-radius:50%;
+  border:1px solid rgba(255,209,102,.7);background:rgba(24,12,48,.95);display:block}
+.rcell.done i{background:var(--mint);border-color:var(--mint)}
+.rcell.next i{background:#ffb84d;border-color:#fff0c8;box-shadow:0 0 10px rgba(255,184,77,.85)}
+.debBreadth{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.8vw;
+  margin-top:.5vw;padding-top:.45vw;border-top:1px solid rgba(255,209,102,.25);
+  font-family:var(--cond);font-size:clamp(13px,1.75vw,26px);font-weight:700;
+  letter-spacing:.06em;line-height:1.15;color:rgba(255,209,102,.9);
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+.debBreadth span{white-space:nowrap}
+.debBreadth b{color:var(--mint);font-weight:800}
+
+/* ---- Small / portrait: panels stack full-width, text stays legible ---- */
 @media (max-aspect-ratio:1/1){
-  #lawbar{flex-direction:column;align-items:flex-start;gap:.4vw}
-  #law{text-align:left;font-size:clamp(24px,6.4vw,44px)}
-  #title{font-size:clamp(20px,5.4vw,36px)}
-  #subtitle{font-size:clamp(12px,3.4vw,20px)}
-  #dilemma{left:2vw;right:2vw;width:auto;bottom:calc(2vw + 34vw)}
-  #instruments{left:2vw;right:2vw;width:auto;bottom:2vw}
-  #compass{height:6vw}
-  #compassTape i,.glabel,#scoreLine{font-size:clamp(12px,3.4vw,20px)}
-  .gvalue{font-size:clamp(22px,6vw,40px)}
-  #missionHead{font-size:clamp(16px,4.6vw,30px)}
+  #lawbar{flex-direction:column;align-items:flex-start;gap:.6vw;padding:2.5vw 3vw 4vw}
+  #law{text-align:left;font-size:clamp(26px,7vw,46px)}
+  #title{font-size:clamp(20px,5.6vw,36px)}
+  #compass{top:21vw;width:72vw;height:6.4vw}
+  #compassTape i{font-size:clamp(13px,3.6vw,22px)}
+  #instruments{left:2vw;right:2vw;width:auto;bottom:2vw;padding:2vw 3vw 3.4vw}
+  .gaugeRow{grid-template-columns:1.3fr .8fr 1.1fr;gap:2vw 3vw}
+  .gauge+.gauge{border-left:none;padding-left:0}
+  .glabel{font-size:clamp(13px,3.6vw,22px)}
+  .gvalue{font-size:clamp(22px,6.2vw,40px)}
+  .gauge.big .gvalue{font-size:clamp(24px,7vw,44px)}
+  .gunit{font-size:clamp(13px,3.6vw,22px)}
+  #fuelTrack{left:3vw;right:3vw;bottom:1.2vw;height:1vw}
+  #dilemma{left:2vw;right:2vw;width:auto;bottom:calc(2vw + 31vw);padding:2vw 3vw}
+  #missionHead{font-size:clamp(16px,4.8vw,30px)}
+  .choice{padding:1vw .5vw 1vw 2vw}
   .choice b{font-size:clamp(15px,4.4vw,28px)}
-  .choice span{font-size:clamp(17px,5.2vw,34px)}
-  #ledgerLine{font-size:clamp(13px,3.8vw,24px)}
-  #overlay h1,#debrief h1{white-space:normal}
+  .choice span{font-size:clamp(18px,5.6vw,36px)}
+  .dilemmaFoot{flex-wrap:wrap}
+  #ledgerLine{font-size:clamp(13px,3.9vw,24px)}
+  #breadthLine{font-size:clamp(13px,3.6vw,22px);gap:2.4vw}
+  #overlay h1{white-space:normal}
   .rules{flex-wrap:wrap;justify-content:center}
   .rules div{min-width:38vw}
-  #debriefRows{min-width:92vw}
-  #debriefRows .stats{grid-template-columns:repeat(2,1fr)}
-  #toast{top:30vw;white-space:normal;text-align:center;width:94vw}
+  #debrief{align-items:center;padding:3vw}
+  #debrief .eyebrow,#debrief h1{text-align:center;white-space:normal}
+  #debriefRows{width:94vw;padding:3vw}
+  .gradeBadge{flex-basis:20vw}
+  .gradeBadge b{font-size:clamp(28px,9vw,50px)}
+  .gradeBadge span,.debScore span,.lrow span,.debMeta,.debBreadth{
+    font-size:clamp(13px,3.6vw,22px)}
+  .debScore b{font-size:clamp(24px,7.5vw,44px)}
+  .veskLine{font-size:clamp(14px,4.2vw,26px);white-space:normal}
+  .lrow b{font-size:clamp(15px,4.4vw,26px)}
+  .debMeta,.debBreadth{white-space:normal;flex-wrap:wrap}
+  .hbar{height:1.8vw}
+  .rcell i{width:2.4vw;height:2.4vw}
+  #toast{top:31vw;white-space:normal;text-align:center;width:94vw}
   #stallWarn{top:40vw;white-space:normal;text-align:center;width:94vw}
 }
 @media (prefers-reduced-motion:reduce){

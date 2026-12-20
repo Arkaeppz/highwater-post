@@ -195,7 +195,7 @@ HP.updateGuidance = function (st, world) {
         ? "SHORT " + Math.round(marginFt) + " FT — THERMAL " +
           (thermal && thermal.relDeg >= 0 ? "▶" : "◀") + " " +
           (thermal ? thermal.distNm.toFixed(1) : "?") + " NM"
-        : "ENERGY MARGIN " + (marginFt >= 0 ? "+" : "−") +
+        : "MARGIN " + (marginFt >= 0 ? "+" : "−") +
           Math.abs(Math.round(marginFt)).toLocaleString("en-US") + " FT · " + status
   });
   return st.guide;
@@ -325,7 +325,7 @@ HP.stepFlight = function (st, input, dt, world) {
   world.rings.forEach((ring, i) => {
     if (ring.taken) return;
     const d = Math.hypot(st.pos.x - ring.x, st.pos.y - ring.y, st.pos.z - ring.z);
-    if (d >= 34) return;
+    if (d >= 40) return;
     if (i !== nextIdx) {
       if (st.timeSec - st._wrongRingAt > 5) {
         st._wrongRingAt = st.timeSec;

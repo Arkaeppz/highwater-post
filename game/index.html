@@ -11,43 +11,45 @@
 <div id="app">
   <canvas id="sky"></canvas>
 
-  <!-- One law bar: brand left, the arithmetic law right. Nothing else up top. -->
+  <!-- Law bar: brand left, the arithmetic law right. Nothing else up top
+       except the slim compass pill centred in the sky beneath it. -->
   <header id="lawbar">
-    <div class="brand">
-      <div id="title">HIGHWATER&nbsp;POST</div>
-      <div id="subtitle">NO ENGINE — ALTITUDE IS FUEL</div>
-    </div>
+    <div id="title">HIGHWATER&nbsp;POST</div>
     <div id="law">DIVE <b>+40 KT</b> · CLIMB <b>−40 KT</b></div>
   </header>
+  <div id="compass" aria-label="heading compass">
+    <div id="compassTape"></div>
+    <div id="compassPin">▼</div>
+  </div>
 
-  <!-- One instrument panel: compass tape on top, four readouts, fuel + score foot. -->
+  <!-- Instruments: ONE row of six gauges; altitude-as-fuel is the hairline
+       bar along the panel's bottom edge. No stacked foot rows. -->
   <section id="instruments" aria-label="flight instruments">
-    <div id="compass" aria-label="heading compass">
-      <div id="compassTape"></div>
-      <div id="compassPin">▼</div>
-    </div>
     <div class="gaugeRow">
-      <div class="gauge big"><span class="glabel">ALT · FUEL</span><span class="gvalue" id="altVal">2,400</span></div>
+      <div class="gauge big"><span class="glabel">ALT=FUEL</span><span class="gvalue" id="altVal">2,400</span></div>
       <div class="gauge"><span class="glabel">SPEED</span><span class="gvalue" id="spdVal">92</span></div>
       <div class="gauge"><span class="glabel">HEADING</span><span class="gvalue"><span id="hdgVal">042°</span><span class="gunit" id="hdgUnit">NE</span></span></div>
       <div class="gauge"><span class="glabel">VARIO</span><span class="gvalue" id="varioVal">−320</span></div>
+      <div class="gauge"><span class="glabel">SCORE</span><span class="gvalue" id="scoreVal">0</span></div>
+      <div class="gauge"><span class="glabel">HULL</span><span class="gvalue" id="hullVal">100%</span></div>
     </div>
-    <div class="panelFoot">
-      <div id="fuelTrack"><div id="fuelFill"></div></div>
-      <div id="scoreLine">SCORE <b id="scoreVal">0</b> · HULL <b id="hullVal">100%</b> · WIND <b id="windVal">+4 KT</b></div>
-    </div>
+    <div id="fuelTrack"><div id="fuelFill"></div></div>
   </section>
 
-  <!-- One dilemma card: objective guidance, two priced choices, energy forecast. -->
+  <!-- Dilemma: mission + route dots on one line, two priced choices as
+       hairline rows, forecast + breadth sharing one footer line. -->
   <aside id="dilemma" aria-label="next delivery decision">
-    <div id="routeMap" aria-label="route progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div id="missionHead">✉ 1/12 · BRINEWICK · ▲ 0° · 4.0 NM</div>
+    <div class="missionRow">
+      <div id="missionHead">✉ 1/12 · BRINEWICK · ▲0° · 4.0 NM</div>
+      <div id="routeMap" aria-label="route progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
     <div id="dilemmaBody">
       <div class="choice take"><b>DIVE THE RING</b><span>+420 PTS · −650 FT</span></div>
       <div class="choice keep"><b>KEEP HEIGHT</b><span>−150 PTS · VESK 0/12</span></div>
     </div>
-    <div class="forecastRow">
-      <div id="ledgerLine">AFTER DIVE 1,408 FT · 7 MIN LEFT</div>
+    <div class="dilemmaFoot">
+      <div id="ledgerLine">AFTER 1,408 FT · 7 MIN</div>
+      <div id="breadthLine"><span><b>13</b> ISLANDS</span><span><b>24</b> THERMALS</span></div>
     </div>
   </aside>
 

@@ -64,7 +64,7 @@ HP.Hud = function () {
       const hdg = HP.headingDeg ? HP.headingDeg(st)
         : ((Math.round((st.heading || 0) * 180 / Math.PI) % 360) + 360) % 360;
       const speed = num(st.speedKt, 0), vario = num(st.varioFpm, 0);
-      const wind = num(st.windKt, 0), hull = Math.max(0, Math.round(num(st.hull, 100)));
+      const hull = Math.max(0, Math.round(num(st.hull, 100)));
 
       // Instruments + integrated compass.
       setText("altVal", fmt(alt));
@@ -81,7 +81,6 @@ HP.Hud = function () {
       setText("scoreVal", fmt(st.score));
       setText("hullVal", hull + "%");
       setClass("hullVal", "danger", hull < 55);
-      setText("windVal", (wind >= 0 ? "+" : "") + Math.round(wind) + " KT");
       if (tape && compass && compass.clientWidth) {
         const pxPerDeg = compass.clientWidth / 90;
         if (compass.clientWidth !== tapeWidth) {
@@ -112,7 +111,7 @@ HP.Hud = function () {
       const head = el("missionHead");
       if (head) {
         head.innerHTML = "✉ " + (next ? letters + 1 : 12) + "/12 · " + name +
-          ' · <span class="turn">' + turnText(turn) + "</span> · " +
+          ' · <span class="turn">' + turnText(turn).replace(" ", "") + "</span> · " +
           distNm.toFixed(1) + " NM";
       }
 
@@ -129,8 +128,8 @@ HP.Hud = function () {
         Math.max(0, Math.round(num(obj.y, 0) * 8))));
       const sink = vario < -60 ? -vario : 300; // still-air rent when level/climbing
       const glideMin = num(fc.glideMinutes, alt / sink);
-      let forecast = (next ? "AFTER DIVE " : "STRIP ") + fmt(targetAltFt) + " FT · " +
-        (st.inThermal ? "CLIMBING FREE" : Math.max(0, Math.round(glideMin)) + " MIN LEFT");
+      let forecast = (next ? "AFTER " : "STRIP ") + fmt(targetAltFt) + " FT · " +
+        (st.inThermal ? "CLIMBING FREE" : Math.max(0, Math.round(glideMin)) + " MIN");
       let warn = false;
       if (next && alt < 1100 && !st.inThermal && Array.isArray(HP.THERMALS) && HP.THERMALS.length) {
         let best = null;
@@ -141,12 +140,12 @@ HP.Hud = function () {
         if (best) {
           const tTurn = turnTo(hdg,
             ((Math.atan2(best.t.x - st.pos.x, -(best.t.z - st.pos.z)) * 180 / Math.PI) % 360 + 360) % 360);
-          forecast = "LOW — THERMAL " + turnText(tTurn) + " · " +
+          forecast = "LOW · THERMAL " + turnText(tTurn).replace(" ", "") + " · " +
             (Math.round(best.d * 8 / 10) / 100).toFixed(1) + " NM";
           warn = true;
         }
       } else if (next && targetAltFt < 600) {
-        forecast += " · THIN AIR";
+        forecast += " · THIN";
         warn = true;
       }
       if (typeof fc.label === "string" && fc.label) forecast = fc.label;
@@ -189,25 +188,124 @@ HP.Hud = function () {
 
     debrief(st) {
       if (!st) return;
+      const letters = Math.max(0, Math.min(12, Math.round(num(st.letters, 0))));
+      const rival = Math.max(0, Math.min(12, Math.round(num(st.rivalLetters, 0))));
+      const hull = Math.max(0, Math.min(100, Math.round(num(st.hull, 0))));
+      const score = Math.round(num(st.score, 0));
+      const islands = Array.isArray(HP.ISLANDS) ? HP.ISLANDS : [];
+      const signed = v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v));
       const mins = Math.floor(num(st.timeSec, 0) / 60);
       const secs = Math.round(num(st.timeSec, 0) % 60);
-      setText("debriefTitle", st.landed ? "POST DELIVERED" : "THE SEA KEEPS THE LETTERS");
+
+      // Itemised ledger, honest about what state actually tracks:
+      // letter base pay is the island table, the landing bonus is the
+      // flight.js formula, repairs are st.repairSpent. Ring bonuses
+      // (low + centre) have no running total in state, so unless a
+      // centre/low total is supplied they are the derived remainder
+      // that makes the rows sum to the score — and labelled derived.
+      let lettersPay = 0;
+      for (let i = 0; i < letters; i++) lettersPay += num(islands[i] && islands[i].pay, 300);
+      const landing = st.landed
+        ? Math.round(num(st.landingBonus, 500 + hull * 4 + letters * 120)) : 0;
+      const repair = Math.round(num(st.repairSpent, 0));
+      const winch = Math.round(num(st.winchSpent,
+        num(st.relaunchSpent, num(st.stripCount, 0) * num(HP.STRIP_PRICE && HP.STRIP_PRICE.relaunch, 250))));
+      const remainder = score - lettersPay - landing + repair + winch;
+      const centre = [st.centreBonusTotal, st.centreBonuses, st.centreBonus]
+        .find(v => typeof v === "number" && isFinite(v));
+      const low = [st.lowBonusTotal, st.lowBonuses, st.lowBonus]
+        .find(v => typeof v === "number" && isFinite(v));
+      let bonusRows = "";
+      if (centre !== undefined || low !== undefined) {
+        const c = Math.round(num(centre, 0)), l = Math.round(num(low, remainder - c));
+        bonusRows =
+          '<div class="lrow"><span>◎ CENTRE BONUSES</span><b>' + signed(c) + "</b></div>" +
+          '<div class="lrow"><span>▼ LOW-RING BONUSES' +
+          (low === undefined ? " (DERIVED)" : "") + "</span><b>" + signed(l) + "</b></div>";
+      } else {
+        const plausible = remainder >= 0 && remainder <= 180 * letters;
+        bonusRows = '<div class="lrow"><span>◎ RING BONUSES · LOW+CENTRE (DERIVED)</span><b>' +
+          signed(remainder) + "</b></div>";
+        if (!plausible) bonusRows = bonusRows.replace("RING BONUSES · LOW+CENTRE", "OTHER ADJUSTMENTS");
+      }
+
+      // Grade from score, hull and letters (60/15/25): a full route,
+      // a clean hull and a ~10k score is the A/S band.
+      const gradePts = Math.min(1, Math.max(0, score) / 10200) * 60 +
+        letters / 12 * 25 + hull / 100 * 15;
+      const grade = gradePts >= 95 ? "S" : gradePts >= 88 ? "A" : gradePts >= 78 ? "B" :
+        gradePts >= 65 ? "C" : gradePts >= 50 ? "D" : "F";
+      const starCount = gradePts >= 94 ? 5 : gradePts >= 84 ? 4 : gradePts >= 70 ? 3 :
+        gradePts >= 52 ? 2 : gradePts >= 34 ? 1 : 0;
+      const stars = "★★★★★".slice(0, starCount) + "☆☆☆☆☆".slice(0, 5 - starCount);
+
+      // VESK scoreboard is explicit both ways — "YOU 12/12 · VESK
+      // BEATEN 10/12" — and never claims a rout on a 12/12 tie:
+      // landed against her 12 is a landing race won, not a beating.
+      const vesk = st.landed
+        ? (rival < letters
+          ? "YOU " + letters + "/12 · VESK BEATEN " + rival + "/12"
+          : "YOU " + letters + "/12 · VESK " + rival + "/12 — LANDED FIRST")
+        : "VESK " + rival + "/12 · YOU " + letters + "/12 — ROUTE UNFINISHED";
+      const nextIsl = islands[letters];
+      const nextLeg = st.landed
+        ? "NEXT: DAWN REMATCH — BEAT " + grade
+        : letters < 12 && nextIsl
+          ? "NEXT: " + nextIsl.name + " · " + fmt(nextIsl.pay) + " PTS"
+          : "NEXT: GULLREST STRIP — LAND SLOW";
+
+      // Route strip: 12 letter islands + Gullrest as dots only — the
+      // names live in the title attributes, not as a stacked code row.
+      let route = "";
+      for (let i = 0; i < 13; i++) {
+        const isl = islands[i] || { name: i === 12 ? "GULLREST" : "ISLE " + (i + 1) };
+        const done = i < letters || (i === 12 && st.landed);
+        route += '<div class="rcell' + (done ? " done" : i === letters ? " next" : "") +
+          '" title="' + isl.name + '"><i></i></div>';
+      }
+
+      const spent = Math.max(0, Math.round(num(st.heightSpent, 0)));
+      const earned = Math.max(0, Math.round(num(st.heightEarned, 0)));
+      const barTotal = Math.max(1, spent + earned);
+      const lowest = num(st.minAltFt, 99999) >= 99999 ? "—" : fmt(Math.max(0, st.minAltFt)) + " FT";
+
+      setText("debriefTitle", st.landed ? "POST DELIVERED" : "ROUTE UNFINISHED");
       const rows = el("debriefRows");
       if (rows) {
         rows.innerHTML =
-          '<div class="stats">' +
-          '<div class="stat"><span>LETTERS</span><b>' + num(st.letters, 0) + " / 12</b></div>" +
-          '<div class="stat"><span>VESK</span><b>' + num(st.rivalLetters, 0) + " / 12</b></div>" +
-          '<div class="stat"><span>SCORE</span><b>' + fmt(st.score) + "</b></div>" +
-          '<div class="stat"><span>HULL</span><b>' + Math.max(0, Math.round(num(st.hull, 0))) + "%</b></div>" +
+          '<div class="debTop">' +
+            '<div class="gradeBadge" aria-label="grade ' + grade + '"><b>' + grade +
+              "</b><span>" + stars + "</span></div>" +
+            '<div class="debHead">' +
+              '<div class="debScore"><span>FINAL SCORE</span><b>' + fmt(score) + "</b></div>" +
+              '<div class="veskLine">' + vesk + "</div>" +
+            "</div>" +
           "</div>" +
-          '<div class="ledger">Height spent <b>' + fmt(st.heightSpent) +
-          " FT</b> · earned back <b>" + fmt(st.heightEarned) +
-          " FT</b> · lowest <b>" + fmt(Math.max(0, num(st.minAltFt, 0))) +
-          " FT</b> · flight <b>" + mins + ":" + String(secs).padStart(2, "0") + "</b></div>" +
-          '<div class="verdict">' + (st.landed
-            ? "You spent height like money and landed rich."
-            : "Height ran out. Dive less, thermal more.") + "</div>";
+          '<div class="ledgerRows">' +
+            '<div class="lrow"><span>✉ LETTERS ' + letters + '/12 · BASE PAY</span><b>' +
+              signed(lettersPay) + "</b></div>" +
+            bonusRows +
+            (st.landed
+              ? '<div class="lrow"><span>⚓ LANDING · GULLREST + HULL ' + hull + '%</span><b>' +
+                signed(landing) + "</b></div>"
+              : '<div class="lrow dim"><span>⚓ LANDING · NOT LANDED</span><b>0</b></div>') +
+            (repair + winch > 0
+              ? '<div class="lrow neg"><span>🔧 REPAIRS + WINCH</span><b>' +
+                signed(-(repair + winch)) + "</b></div>" : "") +
+            '<div class="lrow total"><span>TOTAL</span><b>' + fmt(score) + " PTS</b></div>" +
+          "</div>" +
+          '<div class="heightChart">' +
+            '<div class="hbar"><i class="spent" style="width:' +
+              Math.round(spent / barTotal * 100) + '%"></i><i class="earned" style="width:' +
+              Math.round(earned / barTotal * 100) + '%"></i></div>' +
+            '<div class="debMeta">SPENT ' + fmt(spent) + " · EARNED " + fmt(earned) +
+              " · NET " + signed(earned - spent) + " FT</div>" +
+            '<div class="debMeta nextLeg">' + nextLeg + "</div>" +
+          "</div>" +
+          '<div class="routeStrip">' + route + "</div>" +
+          '<div class="debBreadth"><span><b>13</b> ISLANDS</span><span><b>12</b> LETTERS</span>' +
+            "<span><b>24</b> THERMALS</span>" +
+            "<span><b>0</b> ENGINES</span></div>";
       }
       const app = el("app"), panel = el("debrief");
       if (app) app.classList.add("debrief-open");
